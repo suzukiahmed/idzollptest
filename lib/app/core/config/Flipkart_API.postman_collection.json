@@ -1,0 +1,230 @@
+{
+	"info": {
+		"_postman_id": "flipkart-affiliate-api",
+		"name": "Flipkart Affiliate API",
+		"description": "Collection for testing Flipkart Affiliate API endpoints used in Idzo Lite app",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "noauth"
+	},
+	"item": [
+		{
+			"name": "Product Details",
+			"item": [
+				{
+					"name": "Get Product by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Fk-Affiliate-Id",
+								"value": "aneesrahm",
+								"type": "text"
+							},
+							{
+								"key": "Fk-Affiliate-Token",
+								"value": "7ab4e8f576264fc58287c2f06ce06766",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://affiliate-api.flipkart.net/affiliate/1.0/product.json?id={{productId}}",
+							"protocol": "https",
+							"host": [
+								"affiliate-api",
+								"flipkart",
+								"net"
+							],
+							"path": [
+								"affiliate",
+								"1.0",
+								"product.json"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "{{productId}}",
+									"description": "Flipkart product ID (e.g., itmXXXXXXXXXXXX)"
+								}
+							]
+						},
+						"description": "Fetches product details including stock status, price, and availability. Used by FlipkartService.checkProductStock() method."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Product Search",
+			"item": [
+				{
+					"name": "Search Products",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Fk-Affiliate-Id",
+								"value": "aneesrahm",
+								"type": "text"
+							},
+							{
+								"key": "Fk-Affiliate-Token",
+								"value": "7ab4e8f576264fc58287c2f06ce06766",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://affiliate-api.flipkart.net/affiliate/1.0/search.json?query={{searchQuery}}&resultCount=10",
+							"protocol": "https",
+							"host": [
+								"affiliate-api",
+								"flipkart",
+								"net"
+							],
+							"path": [
+								"affiliate",
+								"1.0",
+								"search.json"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "{{searchQuery}}",
+									"description": "Product search query (e.g., 'laptop', 'mobile phone')"
+								},
+								{
+									"key": "resultCount",
+									"value": "10",
+									"description": "Number of results to return (default: 10)"
+								}
+							]
+						},
+						"description": "Searches for products by name/keyword. Used by FlipkartService.searchProductStock() method as an alternative when direct product API fails."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Validation",
+			"item": [
+				{
+					"name": "Validate Credentials",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Fk-Affiliate-Id",
+								"value": "aneesrahm",
+								"type": "text"
+							},
+							{
+								"key": "Fk-Affiliate-Token",
+								"value": "7ab4e8f576264fc58287c2f06ce06766",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://affiliate-api.flipkart.net/affiliate/1.0/offers.json?count=1",
+							"protocol": "https",
+							"host": [
+								"affiliate-api",
+								"flipkart",
+								"net"
+							],
+							"path": [
+								"affiliate",
+								"1.0",
+								"offers.json"
+							],
+							"query": [
+								{
+									"key": "count",
+									"value": "1",
+									"description": "Number of offers to fetch (minimal for validation)"
+								}
+							]
+						},
+						"description": "Validates Flipkart affiliate credentials by fetching offers. Used by FlipkartService.validateCredentials() method."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://affiliate-api.flipkart.net/affiliate/1.0",
+			"type": "string"
+		},
+		{
+			"key": "affiliateId",
+			"value": "aneesrahm",
+			"type": "string"
+		},
+		{
+			"key": "affiliateToken",
+			"value": "7ab4e8f576264fc58287c2f06ce06766",
+			"type": "string"
+		},
+		{
+			"key": "productId",
+			"value": "",
+			"type": "string",
+			"description": "Example: itmXXXXXXXXXXXX - Extract from Flipkart product URL"
+		},
+		{
+			"key": "searchQuery",
+			"value": "laptop",
+			"type": "string",
+			"description": "Product search keyword"
+		}
+	]
+}

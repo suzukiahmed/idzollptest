@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:idzo_lite/app/utils/app_colors.dart';
+import 'package:idzo_lite/app/utils/widgets/build_text_widget.dart';
+
+class NotificationSettingsScrn extends ConsumerStatefulWidget {
+  const NotificationSettingsScrn({super.key});
+
+  @override
+  ConsumerState<ConsumerStatefulWidget> createState() =>
+      _NotificationSettingsScrnState();
+}
+
+class _NotificationSettingsScrnState
+    extends ConsumerState<NotificationSettingsScrn> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const BuildTextWidget(
+          "Notification preferences",
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          _buildNotificationListTile(
+            title: 'Buyer requests for OTP',
+            switchValue: true,
+            onChanged: (bool value) {
+              // Handle the switch state change
+            },
+          ),
+          _buildNotificationListTile(
+            title: 'Payment release',
+            switchValue: false,
+            onChanged: (bool value) {
+              // Handle the switch state change
+            },
+          ),
+          _buildNotificationListTile(
+            title: 'Order time left',
+            switchValue: true,
+            onChanged: (bool value) {
+              // Handle the switch state change
+            },
+          ),
+          _buildNotificationListTile(
+            title: 'Deal notifications',
+            switchValue: false,
+            onChanged: (bool value) {
+              // Handle the switch state change
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotificationListTile({
+    required String title,
+    required bool switchValue,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.only(
+            left: 20,
+            right: 10,
+          ),
+          title: Text(title),
+          trailing: SizedBox(
+            height: 20,
+            child: Switch(
+              value: switchValue,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+        const Divider(
+          height: 1,
+          color: AppColors.borderGrey,
+        )
+      ],
+    );
+  }
+}

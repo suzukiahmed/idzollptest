@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "324650561122",
+    "project_id": "mojanth-idzo",
+    "storage_bucket": "mojanth-idzo.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324650561122:android:9a0b3f6c8268d6a3c2eb3b",
+        "android_client_info": {
+          "package_name": "com.mojanth.idzo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "324650561122-5m1jr8ilcc5plr0oedmjd492bgpe89gt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4VouQfFzRqqnMLmI4J9b90XxY3k_8KMg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "324650561122-5m1jr8ilcc5plr0oedmjd492bgpe89gt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "324650561122-hikrnjgu3p6sqq7eu0c54si2blc3q3fn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mojanth.idzo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

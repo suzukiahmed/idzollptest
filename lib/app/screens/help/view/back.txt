@@ -1,0 +1,514 @@
+import 'package:dynamic_height_grid_view/dynamic_height_grid_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:idzo_lite/app/screens/help/model/contact_us_list_tile_mdl.dart';
+import 'package:idzo_lite/app/screens/help/view_mdl/contact_us_view_mdl.dart';
+import 'package:idzo_lite/app/utils/app_colors.dart';
+import 'package:idzo_lite/app/utils/framework/framework.dart';
+import 'package:idzo_lite/app/utils/widgets/build_selectable_text.dart';
+import 'package:idzo_lite/app/utils/widgets/build_text_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class ContactUsScrn extends ConsumerStatefulWidget {
+  const ContactUsScrn({super.key});
+
+  @override
+  ConsumerState<ConsumerStatefulWidget> createState() => _ContactUsScrnState();
+}
+
+class _ContactUsScrnState extends ConsumerState<ContactUsScrn>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    final read = ref.read(contactUsViewMdlProvider.notifier);
+    read.fetchContactUs();
+
+    // Initialize animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    // Create fade animation
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeIn,
+      ),
+    );
+
+    // Start the animation
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final watch = ref.watch(contactUsViewMdlProvider);
+    final read = ref.read(contactUsViewMdlProvider.notifier);
+    final width = MediaQuery.of(context).size.width;
+    return FrameworkLayout(
+      apiData: watch.contactUsRes,
+      apiCall: () {
+        read.fetchContactUs();
+      },
+      body: (s, p) {
+        int deliveryContact = 9343434343;
+        int dealContact = 9343434343;
+        int paymentContact = 9343434343;
+        int giftContact = 9343434343;
+        return SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Heading with gradient
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primaryColor, AppColors.blue60],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 16, horizontal: 24),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.contact_support,
+                              color: AppColors.light100, size: 28),
+                          const SizedBox(width: 16),
+                          const BuildTextWidget(
+                            'Contact Us',
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.light100,
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.light100.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.headset_mic,
+                              color: AppColors.light100,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Builder(builder: (context) {
+                      List<ContactTileListModel> contactTileList = [
+                        ContactTileListModel(
+                          title: "Delivery related queries",
+                          number: deliveryContact.toString(),
+                          icon: Icons.local_shipping,
+                          color: AppColors.blue80,
+                        ),
+                        ContactTileListModel(
+                          title: "Deal related queries",
+                          number: dealContact.toString(),
+                          icon: Icons.handshake,
+                          color: AppColors.green80,
+                        ),
+                        ContactTileListModel(
+                          title: "Payment related queries",
+                          number: paymentContact.toString(),
+                          icon: Icons.payment,
+                          color: AppColors.violet80,
+                        ),
+                        ContactTileListModel(
+                          title: "GiftCard/Coupon related queries",
+                          number: giftContact.toString(),
+                          icon: Icons.card_giftcard,
+                          color: AppColors.yellow80,
+                        ),
+                      ];
+                      return DynamicHeightGridView(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: (width / 400).floor() > 0
+                              ? (width / 400).floor()
+                              : 1,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          itemCount: contactTileList.length,
+                          builder: (context, index) {
+                            return contactTileCard(
+                              contactTileList[index].title,
+                              contactTileList[index].number,
+                              contactTileList[index].icon ?? Icons.phone,
+                              contactTileList[index].color ??
+                                  AppColors.primaryColor,
+                            );
+                          });
+                    }),
+
+                    const SizedBox(height: 30),
+
+                    // Email section with styled card
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.light60,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.blue20,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Icons.mail_outline,
+                                  color: AppColors.blue100,
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              const BuildTextWidget(
+                                'For other issues',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.blackText,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          InkWell(
+                            onTap: () async {
+                              var url = Uri.parse("mailto:support@idzo.in");
+                              if (!await launchUrl(url)) {
+                                throw 'Could not send the mail';
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: AppColors.light100,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.borderGrey),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.mail,
+                                    color: AppColors.green100,
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const SelectableText(
+                                    'support@idzo.in',
+                                    style: TextStyle(
+                                      color: AppColors.green100,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.green20,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.open_in_new,
+                                      color: AppColors.green100,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // Social Media Section
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.light80, AppColors.light60],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.violet20,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  FontAwesomeIcons.hashtag,
+                                  color: AppColors.violet100,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              const BuildTextWidget(
+                                'Follow us on',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.dark75,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildSocialButton(
+                                icon: FontAwesomeIcons.instagram,
+                                color: Colors.pink,
+                                onTap: () async {
+                                  var url = Uri.parse(
+                                      "instagram://user?username=idzo.in");
+                                  if (!await launchUrl(url)) {
+                                    launchUrl(Uri.parse(
+                                        "https://instagram.com/_u/idzo.in"));
+                                  }
+                                },
+                              ),
+                              _buildSocialButton(
+                                icon: FontAwesomeIcons.twitter,
+                                color: Colors.blue,
+                                onTap: () async {
+                                  var url = Uri.parse(
+                                      "twitter://user?screen_name=IdzoApp");
+                                  if (!await launchUrl(url)) {
+                                    launchUrl(Uri.parse(
+                                        "https://twitter.com/#!/IdzoApp"));
+                                  }
+                                },
+                              ),
+                              _buildSocialButton(
+                                icon: FontAwesomeIcons.youtube,
+                                color: Colors.red,
+                                onTap: () async {
+                                  var url =
+                                      Uri.parse("vnd.youtube:d_LOctEC2No");
+                                  if (!await launchUrl(url)) {
+                                    launchUrl(Uri.parse(
+                                        "https://youtu.be/d_LOctEC2No"));
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSocialButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: FaIcon(
+          icon,
+          color: color,
+          size: 32,
+        ),
+      ),
+    );
+  }
+
+  Widget contactTileCard(
+      String title, String number, IconData icon, Color color) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 400, minWidth: 300),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderGrey.withOpacity(0.5)),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with icon
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BuildSelectableText(
+                  title,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.dark75,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 16),
+          // Contact number with action buttons
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.light60,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.borderGrey),
+                ),
+                child: BuildSelectableText(
+                  number,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const Spacer(),
+              _buildContactButton(
+                icon: FontAwesomeIcons.whatsapp,
+                color: AppColors.green100,
+                onTap: () async {
+                  var url = Uri.parse("whatsapp://send/?phone=$number");
+                  if (!await launchUrl(url)) {
+                    throw 'Could not redirect to whatsapp';
+                  }
+                },
+              ),
+              const SizedBox(width: 16),
+              _buildContactButton(
+                icon: Icons.call_outlined,
+                color: AppColors.primaryColor,
+                onTap: () async {
+                  var url = Uri.parse("tel:$number");
+                  if (!await launchUrl(url)) {
+                    await Clipboard.setData(ClipboardData(text: number));
+                    throw 'Could not make call. Phone number copied to clipboard';
+                  }
+                },
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          color: color,
+          size: 20,
+        ),
+      ),
+    );
+  }
+}
